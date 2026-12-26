@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<!-- ホーム画面に追加したとき、アプリのように全画面で起動する -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/icons/icon-180.png">
+<link rel="icon" href="images/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BEAT GATE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0620">
+<script>if(!(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true))document.documentElement.classList.add('inbrowser')</script>
+<title>BEAT GATE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- フォント(12/06): 本文=M PLUS 1(角のあるゴシック) / 見出し=しっぽり明朝B1 / 英字・数字=Cinzel・Cormorant(斜体)・Outfit / ライブの数字=Orbitron -->
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700;800;900&family=Shippori+Mincho+B1:wght@600;700;800&family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@1,700&family=Outfit:wght@200;300;500;600;700&family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>
+// 画像の読み込みが途中で切れたとき(ローカルのサーバーで時々起きる)、2回までそのまま読み直す。それでもだめなら各画像の代わりの絵へ
+// プログラム(js/)の読み込みが切れたら、ページごと2回まで読み直す(途中のファイルが欠けると動かないため)
+let jsBad=false;document.addEventListener('error',e=>{if(!(e.target instanceof HTMLScriptElement))return;jsBad=true;let n=0;try{n=+sessionStorage.getItem('sl_jsRetry')||0;sessionStorage.setItem('sl_jsRetry',n+1)}catch(_){n=9}
+  if(n<2)setTimeout(()=>location.reload(),300*(n+1))},true);
+addEventListener('load',()=>{if(!jsBad)try{sessionStorage.removeItem('sl_jsRetry')}catch(_){}});
+document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement))return;
+  const n=+(im.dataset.retry||0);if(n>=2){delete im.dataset.retry;return}
+  e.stopPropagation();im.dataset.retry=n+1;const u=im.src.replace(/[?&]r=\d+$/,'');setTimeout(()=>{im.src=u+(u.includes('?')?'&':'?')+'r='+(n+1)},200*(n+1));},true);
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="moodg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3fe0ff"/><stop offset=".55" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ffd54a"/></linearGradient></defs></svg>
+
+<!-- スタート画面(起動して最初に出る。タップでホームへ) -->
+<section id="start" class="screen on">
+  <div class="kv"><img id="kvImg" src="images/title/beat-gate-title-night-threshold-landscape.png" alt="" onerror="this.onerror=null;this.src='images/title/beat-gate-title-night-window-landscape.png'"></div>
+  <div class="scan" aria-hidden="true"></div>
+  <button class="menub" id="menuBtn" aria-label="メニュー"><span></span></button>
+  <button class="instb" id="instBtn" hidden>📲 ホーム画面に追加</button>
+  <div class="sthead">
+    <img class="slogo" src="images/logos/beat-gate-logo-harmony.png" alt="BEAT GATE">
+    <div class="ssub">金曜の夜、芸楽部はログインする</div>
+  </div>
+  <div class="stbody">
+    <button class="sbtn" id="startBtn"><i>▶</i>GATE OPEN</button>
+    <div class="shint">TAP TO START</div>
+    <div class="copy"><span>© 2026 BEAT GATE Project</span><span id="offTxt" hidden></span><span id="verTxt">ver 0.1.0 (12/05)</span></div>
+  </div>
+</section>
+<!-- メニュー(スタート画面の右上) -->
+<div id="rotOv" hidden><div class="ph"></div><div>スマホを縦向きにしてください</div><div class="small">ライブ以外の画面は縦向きで遊びます</div></div>
+<div id="menuOv" hidden><div class="mp" id="menuPanel"></div></div>
+<!-- 遊び方(ページ式・スクショつき 12/06) -->
+<div id="howOv" hidden><div class="hw" role="dialog" aria-label="遊び方">
+  <div class="hwh"><h2>遊び方</h2><span id="howNo"></span><button class="hwx" id="howX" aria-label="閉じる">✕</button></div>
+  <div class="hwb" id="howBody"></div>
+  <div class="hwf"><button class="hwa" id="howPrev" aria-label="前のページ">‹ 前へ</button><div class="hwd" id="howDots"></div><button class="hwa nx" id="howNext" aria-label="次のページ">次へ ›</button></div>
+</div></div>
+
+<!-- ホーム画面: 壁紙 + 上のプロフィール/所持品 + 時計 + 下のバー。☰でメニューを開く -->
+<section id="title" class="screen">
+  <div class="hwall"><img id="wallImg" src="images/title/beat-gate-title-clubroom-night-landscape.png" alt="" onerror="this.onerror=null;this.src='images/title/beat-gate-title-night-window-landscape.png'"></div>
+  <header class="htop">
+    <button class="prof" id="profBtn" aria-label="名前を変える"><span class="pic" id="pPic">♪</span><span class="lv"><small>Lv.</small><b id="pLv">1</b></span><span class="nm"><small>名前</small><b id="pName">マネージャー</b></span></button>
+    <div class="cur">
+      <button class="cc" id="gemBtn" aria-label="ガチャへ"><i class="gem"></i><b id="hGems">0</b><span class="plus">+</span></button>
+      <span class="csep" aria-hidden="true"></span>
+      <span class="cc tk"><i class="tkt"></i><b id="hTk">0</b></span>
+    </div>
+  </header>
+  <div class="hside">
+    <button class="rb" id="hSet" aria-label="設定"></button>
+    <button class="rb" id="hHelp" aria-label="遊び方"></button>
+  </div>
+  <div class="clock" aria-hidden="true"><div class="tm"><b id="clkH">00</b><i>:</i><b id="clkM">00</b></div><span id="clkD"></span></div>
+  <button class="hlive" id="hLive"><i>♪</i>ライブ</button>
+  <!-- メニュー(☰で開く) -->
+  <div class="hmenu" id="hMenu" hidden>
+    <div class="mbg" aria-hidden="true"><i class="spot l"></i><i class="spot r"></i><i class="eq"></i>
+      <svg class="wave" viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 120C180 40 320 190 520 110S860 30 1000 100"/><path d="M0 150C200 80 380 200 560 140S850 70 1000 140"/><path d="M0 95C220 150 400 60 600 120S880 170 1000 70"/></svg>
+      <svg class="arc" viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 70C120 20 220 30 290 110M1000 70C880 20 780 30 710 110"/></svg></div>
+    <div class="hmp">
+      <div class="mcards">
+        <button class="mc gold" id="toDeck"><i class="sp" aria-hidden="true"></i><span class="mi" data-ico="note"></span><span class="mj">ライブ</span><span class="ms" id="bnSong"></span></button>
+        <button class="mc gold" id="toGacha"><i class="sp" aria-hidden="true"></i><span class="mi" data-ico="cards"></span><span class="mj">ガチャ</span><span class="ms">1回50ジェム</span></button>
+        <button class="mc gray" disabled><i class="sp" aria-hidden="true"></i><span class="mi" data-ico="bookopen"></span><span class="mj">ストーリー</span><span class="soon">準備中</span></button>
+      </div>
+      <div class="mrow">
+        <button id="toDeckH"><i data-ico="team"></i>編成</button>
+        <button id="toCards"><i data-ico="cards"></i>カード</button>
+        <button id="toMissions"><i data-ico="clip"></i>ミッション<span class="badge" id="mBadge" hidden></span></button>
+        <button id="hSet2"><i data-ico="gear"></i>設定</button>
+        <button id="hHelp2"><i data-ico="helpc"></i>遊び方</button>
+        <button class="devonly" id="toSim"><i data-ico="chart"></i>バランス</button>
+      </div>
+    </div>
+  </div>
+  <nav class="hbar">
+    <button id="hBack" aria-label="スタート画面へ"><i data-ico="back"></i><span>戻る</span></button>
+    <button id="hMenuBtn" aria-label="メニュー"><i data-ico="menu" id="hMenuIco"></i><span id="hMenuTx">メニュー</span><span class="dot" id="hDot" hidden></span></button>
+    <button id="hHome" aria-label="ホーム"><i data-ico="home"></i><span>ホーム</span></button>
+  </nav>
+  <p class="small" id="best" hidden></p>
+</section>
+
+<!-- カード一覧・育成 -->
+<section id="cardsScr" class="screen">
+  <div class="chead"><button class="cbk" id="cBack2" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>カード</h2><div class="chip"><i class="tkt"></i><span class="cl">所持チケット</span> <b id="tkNum">0</b></div></div>
+  <div class="cbody">
+    <div class="crail" id="cTabs"></div>
+    <div class="cmain"><div class="cmh" id="cTitle"></div><div class="cgrid" id="cList"></div></div>
+  </div>
+  <div class="cbar"><button id="cBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>戻る</span></button><div class="own"><i class="cdi"></i>所持 <b id="cOwn">0</b> / <span id="cTot">30</span></div><button id="cSort">並び: レアリティ</button></div>
+</section>
+<div id="artView" hidden><img id="artViewImg" alt=""><div class="avh">タップで閉じる</div></div>
+<div id="cSheet" hidden><div id="cSheetIn"></div><div class="dfoot"><button data-op="prev">‹ 前へ</button><button data-op="close">✕ 閉じる</button><button data-op="next">次へ ›</button></div></div>
+
+<!-- ガチャ -->
+<section id="gacha" class="screen">
+  <!-- ガチャ(12/06 見本に合わせた): 左=ピックアップのカードの絵 / 右=ガチャ名・説明・カード・所持数 / 下=引くボタン -->
+  <div class="gbg"><img id="gArt" alt=""></div>
+  <div class="gaur"></div>
+  <div class="gsp"></div>
+  <header class="ghead">
+    <button class="ghex" id="gBack" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <h2 class="gtt">ガチャ<i class="gln"></i></h2>
+    <button class="gchip" id="gRateBtn">提供割合</button><button class="gchip" id="gInfoBtn">ガチャ詳細</button>
+    <i class="gdiv"></i>
+    <span class="gcur"><i class="gem"></i><b id="gemNum">0</b><button class="gplus devonly" id="gTest" aria-label="ジェムを増やす(テスト用)">+</button></span>
+  </header>
+  <div class="ginfo">
+    <div class="gkind"><i>✦</i>ピックアップガチャ<i>✦</i></div>
+    <h3 class="gname" id="gName"></h3>
+    <p class="gdesc">全<span id="gAll">30</span>枚のカードから出る！<br>まだ持っていないカードが出やすい！</p>
+    <div class="gfeat" id="gFeat"></div>
+    <div class="gperiod"><span class="k">所持カード</span><span class="v" id="gOwn"></span></div>
+  </div>
+  <div class="gdots" id="gDots"></div>
+  <button class="glist" id="gList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="5" width="11" height="15" rx="2"/><path d="M8 7.5 4.6 8.6a1 1 0 0 0-.6 1.3l3 9.1a1 1 0 0 0 1 .6"/></svg>カード一覧</button>
+  <div class="gpulls">
+    <div class="gpw"><button class="gpull one" id="pull1"><i>✦</i><span class="gl"><b>1</b>回引く</span><i>✦</i></button><span class="gc"><i class="gem"></i><b id="gC1">50</b></span></div>
+    <div class="gpw"><button class="gpull ten" id="pull10"><i>✦</i><span class="gl"><b>10</b>回引く</span><i>✦</i></button><span class="gc"><i class="gem"></i><b id="gC10">500</b></span></div>
+  </div>
+  <p class="small" id="gMsg" hidden></p>
+  <!-- 結果 -->
+  <div class="gresov" id="gResOv" hidden><div class="ggate" id="gGate" hidden><i class="gd l"></i><i class="gd r"></i><i class="gseam"></i><i class="gfl"></i><b class="gtx" id="gGtx">GATE OPEN</b><b class="gtap">TAP TO OPEN<small>タップして扉を開く</small></b></div><div class="gbig" id="gBig" hidden></div><div class="grbox"><div class="grt">RESULT</div><div class="gres" id="gRes"></div><button class="btn" id="gResOk">OK</button></div></div>
+  <!-- 説明・排出率 -->
+  <div class="gsheet" id="gSheet" hidden><div class="gsh" id="gSheetIn"></div></div>
+</section>
+
+<!-- ステージ選択 -->
+<section id="stages" class="screen">
+  <header class="sshead">
+    <button class="sback" id="stBack" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="stt"><small>LIVE</small><b>曲を選ぶ</b><span class="stt2"><i>LIVE</i><em>/</em>楽曲選択</span></div>
+    <span class="gem-c"><i class="gem"></i><b id="stGems">0</b><button class="gplus" id="stGemPlus" aria-label="ガチャへ">+</button></span>
+  </header>
+  <!-- 選んでいる曲: ジャケット + ハイスコアなど -->
+  <div class="sjk" id="stJk"></div>
+  <!-- 曲の一覧(上下にスクロールして、真ん中に来た曲を選ぶ) -->
+  <div class="swrap">
+    <button class="sar up" id="stUp" aria-label="前の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
+    <div class="swheel" id="stList"></div>
+    <button class="sar dn" id="stDn" aria-label="次の曲"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <div class="sfoot">
+    <button class="sinfo" id="stInfoBtn">曲の詳細</button>
+    <button class="sgo" id="stGo">決定<i aria-hidden="true">»</i></button>
+  </div>
+  <div class="gsheet" id="stSheet" hidden><div class="gsh" id="stSheetIn"></div></div>
+</section>
+
+<!-- 編成画面 -->
+<section id="prep" class="screen">
+  <!-- ライブ準備(12/06): 曲を選んだあと、ライブの前の確認。左=曲・センター・スペシャル / 右=デッキ6枚とポイント / 下=もどる・曲の情報・ライブ開始 -->
+  <header class="sshead">
+    <button class="sback" id="pBack" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="stt"><span class="stt3"><small>LIVE</small><b>ライブ準備</b></span></div>
+    <span class="gem-c"><i class="gem"></i><b id="pGems">0</b></span>
+  </header>
+  <div class="pban" id="pBan"></div>
+  <div class="ptabs"><button class="pta" data-d="-1" aria-label="前のデッキ">«</button><div id="pTabs"></div><button class="pta" data-d="1" aria-label="次のデッキ">»</button></div>
+  <div class="pdeck">
+    <div class="p6" id="p6"></div>
+    <div class="ptot" id="pTot"></div>
+    <div class="pgauge" id="pGauge"></div>
+  </div>
+  <div class="pfoot"><button class="pbtn" id="dInfoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>ライブ設定</button><button class="pbtn" id="pEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="6" width="9" height="13" rx="1.5" transform="rotate(-10 8 12.5)"/><rect x="11" y="4" width="9" height="13" rx="1.5" transform="rotate(8 15.5 10.5)"/></svg>デッキ編成</button><button class="pstart" id="startLive"><i>▶</i>ライブスタート</button></div>
+  <div class="gsheet" id="dInfo" hidden><div class="gsh">
+    <div class="stinfo" id="stInfo"></div>
+    <div class="spinfo" id="spInfo"></div>
+    <p class="small" style="margin:0">ⓘを押すと、カードの詳しい効果が見られます</p>
+    <p class="small" style="margin:0">メンタルは時間とともに減り、0でライブ失敗。ミスでも少し減ります</p>
+    <p class="small" style="margin:0">📱 スマホを横にして、左右の親指で叩きます</p>
+    <p class="small" id="modeHelp" style="margin:0"></p>
+    <label class="auto devonly"><input type="checkbox" id="autoChk"> オートプレイ(ノーツ自動・スキルは手動)</label>
+    <details class="opts" open>
+      <summary>プレイ設定</summary>
+      <label class="row">ライブの背景 <select id="optBg"></select></label>
+      <label class="row">ノーツの速さ <select id="optSpeed"><option value="2">ゆっくり</option><option value="1.5">ふつう</option><option value="1.15">はやい</option><option value="0.9">とてもはやい</option></select></label>
+      <label class="row">タイミング調整 <input type="range" id="optOffset" min="-150" max="150" step="5"><span class="v" id="optOffsetV"></span></label>
+      <p class="small" style="margin:0">判定に「LATE」が多いときは＋へ、「FAST」が多いときは−へ動かします。</p>
+      <label class="row">効果音 <input type="range" id="optSe" min="0" max="1" step="0.1"><span class="v" id="optSeV"></span></label>
+      <label class="auto"><input type="checkbox" id="optVib"> タップで振動（対応している端末のみ）</label>
+      <p class="small" style="margin:0 0 6px">PC: D・F / J・K（または ← →）でタップ、1〜6でカードを置く、Enterでスペシャル、スペースで一時停止</p>
+    </details>
+    <button class="close" id="dInfoClose">とじる</button>
+  </div></div>
+</section>
+
+<section id="deck" class="screen edit">
+  <!-- デッキ編成(12/06 作り直し): 上=デッキ1〜5のタブ・6枚・おすすめ/元に戻す・総合力 / 下=ステージに6人のちびキャラ。カードを押すと入れかえ画面(#swap) -->
+  <header class="dkhead"><button class="sback" id="back1" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="stt"><span class="stt2"><i>DECK</i><em>/</em>デッキ編成</span></div></header>
+  <div class="dkp">
+    <div class="dkl">
+      <div class="dktabs" id="dkTabs"></div>
+      <div class="fgrid" id="pool"></div>
+      <div class="dkops"><button id="dkAuto">おすすめ編成</button><button id="dkUndo">元に戻す</button><span class="dnote" id="deckNote"></span></div>
+    </div>
+    <div class="dkr" id="dStat"></div>
+  </div>
+  <div class="dkstage"><div class="dkfloor"></div><div class="dch" id="dChL"></div></div>
+  <div id="dChR" hidden></div>
+  <!-- 入れかえ画面 -->
+  <div class="swap" id="swap" hidden>
+    <header class="dkhead"><button class="sback" id="swBack" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="stt"><span class="stt2"><i>DECK</i><em>/</em>カードの入れかえ</span></div></header>
+    <div class="swl" id="swL"></div>
+    <div class="swr"><div class="swrh"><span>★ 入れかえるカードを選ぼう<small>（同じキャラは1枚まで）</small></span><button id="swSort">並び: レアリティ</button></div><div class="swg" id="swG"></div></div>
+    <div class="swfoot"><button class="sinfo" id="swInfo">カードの詳細</button><button class="sgo" id="swOk">決定</button></div>
+  </div>
+</section>
+
+<!-- ライブ画面 -->
+<!-- 上から: スコアとランクのバー / ノーツの譜面(奥のステージに6人) / 丸いゲージ(メンタル・ボルテージ・AP) / 曲の進行グラフ / スペシャルと手札 -->
+<section id="live" class="screen">
+  <div class="ltop">
+    <div class="scorebox"><div class="score" id="score">0</div><div class="sbar" id="scoreBar"><i></i></div></div>
+    <button id="pauseBtn" aria-label="一時停止">II</button>
+  </div>
+  <button id="autoBtn" class="devonly" aria-pressed="false" aria-label="オートタップ(デバッグ用)">AUTO</button>
+  <div class="field" id="field">
+    <div class="stagebg" id="stageView"></div>
+    <canvas id="cv"></canvas>
+    <div id="fever">FEVER!</div>
+    <div id="secChip"></div>
+    <div id="secBox"><div id="secName"></div><div id="secMods"></div></div>
+    <div id="combo"></div>
+    <div id="skillPop" aria-live="polite"></div>
+    <div id="toast"></div>
+    <div id="judge"></div>
+    <div id="fastlate"></div>
+    <div id="ready"></div>
+  </div>
+  <div class="gauges">
+    <div class="gg"><div class="ring" id="mentalRing"><b id="mentalNum">100</b></div><span>MENTAL</span></div>
+    <div class="tl"><div class="tlbox" id="timeline"></div><div class="tlinfo"><span id="moodLbl">ムード</span> <b id="moodNum">50</b><span id="nextCard" class="nextc"></span></div></div>
+    <div class="gg"><div class="ring big" id="voltRing"><b id="vlv">0</b></div><span>VOLTAGE</span></div>
+    <div class="gg"><div class="ring" id="apRing"><b id="apNum">0</b></div><span>AP</span></div>
+  </div>
+  <button id="spBtn" class="spbtn"></button>
+  <div class="hand" id="hand"></div>
+</section>
+
+<!-- リザルト画面 -->
+<section id="result" class="screen">
+  <div class="rsbg" id="rsBg"></div>
+  <div class="rsart" id="rsArt"></div>
+  <div class="rsw">
+    <div class="rshd"><span class="rst">LIVE RESULT</span><span class="rsong" id="rSong"></span></div>
+    <div class="rsbody">
+      <div class="rsl"><div class="rsrank"><small>RANK</small><b id="rank">S</b></div></div>
+      <div class="rsm">
+        <div class="rsc rsscore"><small>SCORE</small><div class="num" id="rScore">0</div><div class="note" id="rNote"></div></div>
+        <div class="rsc rscb"><span>最大コンボ</span><b id="rCombo">0</b></div>
+        <div class="rsc rsjd" id="rTable"></div>
+      </div>
+    </div>
+    <div class="rsrw" id="rReward"></div>
+    <div class="rsft"><button class="rsb" id="rDetBtn">▶ 詳細</button><span class="sp"></span><button class="rsb" id="toStages2">曲を選ぶ</button><button class="rsb" id="toDeck2">編成へ</button><button class="rsb pri" id="retry">もう一回</button></div>
+  </div>
+  <div class="rsdet" id="rDet" hidden><div class="rsdin"><div class="rsdc"><div><h4>くわしい結果</h4><div class="rsdt" id="rDetT"></div></div><div class="rsr"><h4>カードごとの活躍</h4><div class="rlist" id="rLog"></div></div></div><button class="rsb pri" id="rDetX">とじる</button></div></div>
+</section>
+
+<!-- バランス確認(自動シミュレーション) -->
+<section id="sim" class="screen">
+  <h2>バランス確認 <span class="small">（6枚デッキ・フィールドにセット・自動プレイ）</span></h2>
+  <p class="small" style="margin:0">いまの6枚のデッキで自動プレイを繰り返し、スコア・失敗率・カードごとの働きを確かめます。</p>
+  <div class="simctl">
+    <label>ステージ <select id="simStage"></select></label>
+    <label>回数 <select id="simN"><option selected>300</option><option>1000</option><option>3000</option></select></label>
+    <label>育成 <select id="simGrow"><option value="min">全カードLv1</option><option value="max">全カード最大育成</option></select></label>
+    <label>デッキ <select id="simDeck"><option value="cur">いまの編成</option><option value="rand">ランダム6枚(カードの強さ比べ)</option></select></label>
+    <label>腕前 <select id="simSkill"><option value="normal">上手(ミス3%)</option><option value="casual">ふつう(ミス10%)</option><option value="perfect">全PERFECT</option></select></label>
+    <button class="btn" id="simRun">実行</button>
+  </div>
+  <div class="bar" id="simBar"><i></i></div>
+  <div id="simOut" class="simout"><p class="small">「実行」を押すと結果がここに出ます。</p></div>
+  <div class="foot"><button class="btn sub" id="simBack">もどる</button></div>
+</section>
+
+<!-- ミッション -->
+<section id="missions" class="screen">
+  <h2>ミッション</h2>
+  <div class="gems">ジェム <b id="mGems">0</b>　レッスンチケット <b id="mTk">0</b></div>
+  <div class="simtabs" id="mTabs"></div>
+  <p class="small" id="mInfo" style="margin:0"></p>
+  <div class="mlist" id="mList"></div>
+  <div class="foot"><button class="btn sub" id="mBack">もどる</button><button class="btn" id="mAll">まとめて受け取る</button></div>
+</section>
+
+<!-- ログインボーナス -->
+<div class="overlay" id="loginOv"><div class="box">
+  <h2>ログインボーナス</h2>
+  <p class="small" id="loginDay" style="margin:0"></p>
+  <div class="lgrid" id="lGrid"></div>
+  <div class="rw" id="loginRw"></div>
+  <button class="btn" id="loginOk">OK</button>
+</div></div>
+
+<audio id="bgm" preload="auto"></audio>
+
+<!-- 一時停止 -->
+<div class="overlay" id="pause"><div class="box"><h2>一時停止中</h2><button class="btn" id="resume">再開</button><button class="btn sub" id="quit">ライブをやめる</button></div></div>
+
+<!-- ゲームのプログラム(js/ フォルダ)。この順番で読み込む -->
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/deck.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/live.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/gacha.js"></script>
+<script src="js/balance.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
