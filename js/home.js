@@ -93,6 +93,11 @@ function applyOrient(){
   //   z = 基準に対する倍率。ライブ画面は自分で大きさを合わせているので対象外
   const LW=rot?H:W, LH=rot?W:H; let z=1;
   if(de.classList.contains('inbrowser')){z=Math.min(LH/375,LW/812); if(z>.97&&z<1.08)z=1; z=Math.max(.7,z)}
+  // 12/28 タブレット: ホーム画面のアプリ版でも、画面がずっと大きいとき(1.08倍以上)は拡大する(しないとiPadで全部が小さく、すき間だらけだった)。
+  //   スマホのアプリ版はほぼ基準どおり(1倍)なので今までと同じ
+  else{const zz=Math.min(LH/375,LW/812); if(zz>=1.08) z=zz}
+  // 縦に長い横画面(iPadなど 4:3〜16:10)。スマホ(約2.1:1)より縦に余るので、CSSで並べ方を変える(html.tall)
+  de.classList.toggle('tall',LW/LH<1.75);
   de.classList.toggle('zm',z!==1); de.style.setProperty('--z',z);
   de.style.setProperty('--lh',LH/z+'px'); // 横画面として出しているときの高さ(CSSで大きさを合わせる。拡大中は基準の大きさで)
   $('rotOv').hidden=true;

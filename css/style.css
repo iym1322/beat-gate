@@ -1713,3 +1713,25 @@ html.land #prep>#dInfo{position:absolute;inset:0;z-index:20} /* ライブ設定�
 html.land .pban .peq{display:none} /* 難易度ボタンを置いたぶん、飾りの波形は消す */
 html.land .pban{gap:10px}
 .pdsel button{padding:3px 7px;font-size:10.5px}
+
+/* ===== タブレット(縦に長い横画面・html.tall)(12/28) =====
+   拡大したあとの画面は 横812 × 縦およそ560〜610(スマホは縦375)。縦に余った所を使うように並べ方を変える */
+/* ライブ準備: カード6枚を3枚×2段にして大きく */
+html.land.tall #prep .p6{--ch:clamp(110px,calc((var(--lh) - 262px)/2),200px);display:grid;grid-template-columns:repeat(3,calc(var(--ch)*.75));grid-auto-rows:var(--ch);justify-content:center;align-content:center;gap:20px 26px;padding-top:12px}
+html.land.tall #prep .p6 .ct{width:100%;height:100%;max-width:none;max-height:none;flex:none}
+html.land.tall #prep .ct .rbg{font-size:22px}
+html.land.tall #prep .ct .lvb{font-size:13px}
+/* 曲選び: ジャケットが縦に引きのばされていた → 横いっぱい・4:3 にして、表と一緒に上下のまん中へ */
+html.land.tall .sjk{justify-content:center;gap:14px}
+html.land.tall .jk{flex:none;width:100%;max-width:100%;height:auto;aspect-ratio:4/3}
+html.land.tall .jtab{font-size:13px}html.land.tall .jtab>span{min-height:30px}
+/* ミッション: 上に寄って下ががらんとしていた → 1つ1つを高くして、上下のまん中に */
+html.land.tall #missions .mlist{align-content:center;gap:14px 18px}
+html.land.tall #missions .mlist>*{min-height:64px}
+/* ガチャ: 右の説明を上下のまん中あたりへ */
+html.land.tall #gacha .ginfo{top:50%;transform:translateY(-60%)}
+/*   ガチャ: カード名がいちばん長いと(10文字)2行に折れていたので、少し小さく・枠を少し広く */
+html.land.tall #gacha .ginfo{width:min(440px,50%)}
+html.land.tall #gacha .gname{font-size:34px}
+/* 曲選びのジャケット: 枠の高さが決まらないと絵が上半分にしか出なかった(スマホでも) → 絵を枠いっぱいに重ねる(12/28) */
+html.land .jk img{position:absolute;inset:0;width:100%;height:100%}
