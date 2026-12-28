@@ -19,7 +19,7 @@ const MUSIC=new Set(['kick','snare','hat','bass','arp','pad','lead']);
 function env(g,t,a,d,peak){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.001,t+a+d)}
 function noiseBuf(){const b=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 let NB=null;
-function play(ev,t){
+function play(ev,t,bus){ // bus = 曲の音をつなぐ先(なければ master)。ライブ準備のサビ(12/28)で使う
   if(!ac) return;
   // ===== 効果音 =====
   if(!MUSIC.has(ev.type)&&ev.type!=='tap'&&ev.type!=='skill'){
@@ -37,7 +37,7 @@ function play(ev,t){
     else if(T==='fanfare'){[[60,64,67],[62,65,69],[64,67,72,76]].forEach((ch,i)=>ch.forEach(n=>tone(t,'square',n+12,i*.18,i===2?.7:.16,.05)))}
     return;
   }
-  const g=ac.createGain(); g.connect(MUSIC.has(ev.type)?master:seBus);
+  const g=ac.createGain(); g.connect(MUSIC.has(ev.type)?(bus||master):seBus);
   if(ev.type==='kick'){const o=ac.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);o.connect(g);env(g,t,.002,.2,.9);o.start(t);o.stop(t+.25)}
   else if(ev.type==='snare'||ev.type==='hat'||ev.type==='tap'){
     const s=ac.createBufferSource();s.buffer=NB||(NB=noiseBuf());const f=ac.createBiquadFilter();
