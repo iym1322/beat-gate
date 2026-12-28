@@ -8,19 +8,20 @@
 //   - 取りに行くときは ?v=ハッシュ を付ける(曲を再生中の<audio>と同じURLだとブラウザが待たされて失敗した・公開先の古い物を避ける)
 //   前の版(ネット優先・一度読んだ物だけ保存)は backup/sw_before_offline.js
 // @@FILES@@
-const VER='21e3e6d803', FILES=[
-['stage.html','c551be5b1a'],
+const VER='98d0b14d1f', FILES=[
+['stage.html','1ae2ae895c'],
 ['manifest.webmanifest','6f7fbecd6c'],
-['css/style.css','854c6dd7e7'],
+['css/style.css','199dc81e11'],
 ['js/audio.js','fb2e833ab3'],
 ['js/balance.js','dfc9d55190'],
 ['js/cards.js','2366b07a5b'],
+['js/chars.js','8d6e96e50f'],
 ['js/data.js','9442f7e3d4'],
 ['js/deck.js','c9cb09e858'],
 ['js/draw.js','fc95614b10'],
 ['js/engine.js','dc08d3b34b'],
 ['js/gacha.js','839f04b0aa'],
-['js/home.js','26ca80b9ce'],
+['js/home.js','277b7eaddd'],
 ['js/live.js','620cbe1564'],
 ['js/missions.js','361697441b'],
 ['js/save.js','733be491fb'],

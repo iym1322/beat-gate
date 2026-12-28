@@ -29,6 +29,7 @@ const ICO={
   cards:'<rect x="3.5" y="6" width="9" height="13" rx="1.5" transform="rotate(-14 8 12.5)"/><rect x="10" y="4" width="10" height="14" rx="1.6" transform="rotate(10 15 11)"/><path d="m15 8.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L12.1 10.3l2-.3z"/>',
   bookopen:'<path d="M3 6c3-1.5 6-1.5 9 .5v13c-3-2-6-2-9-.5zM21 6c-3-1.5-6-1.5-9 .5v13c3-2 6-2 9-.5z"/>',
   team:'<circle cx="12" cy="7.5" r="2.6"/><circle cx="5.5" cy="9" r="2.2"/><circle cx="18.5" cy="9" r="2.2"/><path d="M7.5 19v-1.5a4.5 4.5 0 0 1 9 0V19zM2 19v-1a3.5 3.5 0 0 1 5-3.2M22 19v-1a3.5 3.5 0 0 0-5-3.2"/>',
+  person:'<circle cx="12" cy="7.5" r="3.6"/><path d="M4.5 20.5v-.8a7.5 7.5 0 0 1 15 0v.8z"/><path d="m17.6 3.2.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z"/>',
   clip:'<rect x="5" y="4.5" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="M8.5 11h1M11.5 11h4M8.5 15h1M11.5 15h4"/>',
   helpc:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.65.3-1.1.85-1.1 1.6v.5"/><circle cx="12" cy="17" r=".5" fill="currentColor"/>',
   book:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 3v18M12 7h4M12 10h4"/>',
