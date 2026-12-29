@@ -8,7 +8,7 @@
 //   - 取りに行くときは ?v=ハッシュ を付ける(曲を再生中の<audio>と同じURLだとブラウザが待たされて失敗した・公開先の古い物を避ける)
 //   前の版(ネット優先・一度読んだ物だけ保存)は backup/sw_before_offline.js
 // @@FILES@@
-const VER='98d0b14d1f', FILES=[
+const VER='6beff8522a', FILES=[
 ['stage.html','1ae2ae895c'],
 ['manifest.webmanifest','6f7fbecd6c'],
 ['css/style.css','199dc81e11'],
@@ -26,7 +26,7 @@ const VER='98d0b14d1f', FILES=[
 ['js/missions.js','361697441b'],
 ['js/save.js','733be491fb'],
 ['js/skills.js','a336d0e01b'],
-['js/songs.js','c2622cb5f2'],
+['js/songs.js','50b979b645'],
 ['images/backgrounds/live-night-stage.webp','1144a7893e'],
 ['images/backgrounds/live-school-festival.webp','73b58ab268'],
 ['images/backgrounds/live-sunset-rooftop.webp','8db10c39f2'],
@@ -156,6 +156,7 @@ const VER='98d0b14d1f', FILES=[
 ['images/title/beat-gate-title-night-window-landscape.png','8317acf4fa'],
 ['music/aoi-sora-takeoff.mp3','86455ec82d'],
 ['music/bitter-sugar.mp3','282571dce6'],
+['music/freedom-kawaii.mp3','e4ffd2bb6d'],
 ['music/gekkou-megami.mp3','fc9ff777f2'],
 ['music/invisible-connect.mp3','b7f4167b84'],
 ['music/level-up.mp3','d87ed179ed'],
