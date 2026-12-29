@@ -344,7 +344,7 @@ const GBGM=new Audio('music/level-up.mp3'); GBGM.loop=true; GBGM.preload='auto';
 const DBGM=new Audio('music/luminous-draw.mp3'); DBGM.loop=true; DBGM.preload='auto';
 let mbgmLive=false, gbgmOn=false, dbgmOn=false;
 // ===== ライブ準備のBGM = その曲のサビをループ(12/28) =====
-// 曲を選んでライブ準備に来たら、メニューのBGMを止めて、その曲の最初のサビ(FEVERS[0])をくり返す。
+// 曲を選んでライブ準備に来たら、メニューのBGMを止めて、その曲の最初のサビ(FEVERS[0])の頭から曲の最後までをくり返す(12/29: 終わりは曲の最後まで流す)。
 //   音源の曲: mp3 を読んで(オフラインでも保存した物から)、サビの所だけを切れ目なくループ(AudioBuffer の loopStart/loopEnd)
 //   音源のない曲: 伴奏(buildSong の events)のサビの所を、先に少しずつ予約してくり返す
 //   ライブ準備から「デッキ編成」に行ってもそのまま流す。曲選び・ホームなどに戻ったら止めて、メニューのBGMに戻す
@@ -356,13 +356,17 @@ function pvStop(fade=.35){
   if(g&&ac){ const t=ac.currentTime; try{g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(0,t+fade)}catch(e){}
     setTimeout(()=>{try{n&&n.stop()}catch(e){} try{g.disconnect()}catch(e){}},fade*1000+80) }
 }
+// 曲の最後の無音を切った終わりの位置(ループの切れ目で長く黙らないように)
+function pvEnd(bf){ if(bf._end) return bf._end; let e=0; const th=.003;
+  for(let c=0;c<bf.numberOfChannels;c++){ const d=bf.getChannelData(c); for(let i=d.length-1;i>e;i-=64) if(Math.abs(d[i])>th){e=i;break} }
+  return bf._end=Math.min(bf.duration,e/bf.sampleRate+.15) }
 async function pvStart(){
   if(typeof STAGE==='undefined'||!STAGE||pvId===STAGE.id) return;
   pvStop(); const tok=pvTok, st=STAGE; pvId=st.id;
   initAudio(); try{ if(ac.state!=='running') await ac.resume() }catch(e){}
   if(tok!==pvTok) return;
   if(ac.state!=='running'){ pvId=null; return } // まだタップしていない(次のタップでまた試す)
-  const [a,b]=FEVERS[0]||[0,Math.min(20,SONG_LEN)], L=b-a;
+  const a=(FEVERS[0]||[0])[0], b=SONG_LEN, L=b-a;
   const g=ac.createGain(); g.gain.value=0; pvGain=g; pvVol=OPT.bgm;
   const fadeIn=()=>{const t=ac.currentTime; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(Math.min(1,OPT.bgm),t+.8)};
   if(st.audio){
@@ -373,7 +377,7 @@ async function pvStart(){
       catch(e){ if(tok===pvTok) pvStop(0); return }
     }
     if(tok!==pvTok) return;
-    const s=ac.createBufferSource(); s.buffer=pvBuf; s.loop=true; s.loopStart=a; s.loopEnd=Math.min(b,pvBuf.duration);
+    const s=ac.createBufferSource(); s.buffer=pvBuf; s.loop=true; s.loopStart=a; s.loopEnd=pvEnd(pvBuf);
     s.connect(g); s.start(ac.currentTime+.05,a); pvNode=s; fadeIn();
   }else{
     g.connect(master);
@@ -385,11 +389,15 @@ async function pvStart(){
     pump(); pvTimer=setInterval(pump,200); fadeIn();
   }
 }
+// メニューのBGMの音量(12/29): iPhone は <audio> の volume を変えられないので、WebAudio の音量(GainNode)を通して下げる
+function bgmVol(a){ const v=Math.min(1,Math.max(0,OPT.bgm));
+  if(typeof ac!=='undefined'&&ac&&!a._g){ try{ const s=ac.createMediaElementSource(a); a._g=ac.createGain(); s.connect(a._g); a._g.connect(ac.destination) }catch(e){} }
+  if(a._g){ a._g.gain.value=v; a.volume=1 } else a.volume=v }
 function syncMenuBgm(){
   const live=$('live').classList.contains('on')||$('result').classList.contains('on');
   const gacha=$('gacha').classList.contains('on'), draw=gacha&&!$('gResOv').hidden;
   const all=[MBGM,GBGM,DBGM];
-  for(const a of all) a.volume=Math.min(1,Math.max(0,OPT.bgm));
+  for(const a of all) bgmVol(a);
   if($('prep').classList.contains('on')) prepFlow=true;
   else if(!$('deck').classList.contains('on')) prepFlow=false; // デッキ編成はライブ準備から来たときだけ続ける
   const prev=prepFlow&&!live;
@@ -406,6 +414,7 @@ function syncMenuBgm(){
   const cur=draw?DBGM:gacha?GBGM:MBGM;
   for(const a of all) if(a!==cur&&!a.paused) a.pause();
   if(document.hidden||OPT.bgm<=0){ if(!cur.paused) cur.pause(); return }
+  initAudio(); bgmVol(cur); if(ac.state==='suspended') ac.resume().catch(()=>{}); // WebAudioを通すので、止まっていたら動かす(タップのときに呼ばれる)
   if(cur.paused) cur.play().catch(()=>{});
 }
 // ガチャの結果が出た・閉じたときにも切りかえる
