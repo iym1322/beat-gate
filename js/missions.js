@@ -30,7 +30,9 @@ function dmPool(r){
 function ensureDaily(){
   const d=today();
   if(SAVE.daily&&SAVE.daily.date===d){ // 旧ルールの「アピールチャンス」ミッションが残っていたら置きかえる
-    SAVE.daily.list.forEach((m,i)=>{if(m.k==='acWin')SAVE.daily.list[i]={k:'vlvMax',goal:8,max:true,text:'ボルテージLv8に到達',rw:m.rw,p:0,got:false}}); return }
+    SAVE.daily.list.forEach((m,i)=>{if(m.k==='acWin')SAVE.daily.list[i]={k:'vlvMax',goal:8,max:true,text:'ボルテージLv8に到達',rw:m.rw,p:0,got:false}
+      // 外した曲(12/29)の「○○をクリア」が残っていたら、いまある曲に置きかえる
+      if(m.k.startsWith('stage:')&&!VISIBLE.some(st=>'stage:'+st.id===m.k)&&!m.got){const st=VISIBLE[i%VISIBLE.length]; SAVE.daily.list[i]={...m,k:'stage:'+st.id,text:`「${st.name}」をクリア`,p:0}}}); return }
   const r=rng(+d.replace(/-/g,'')), pool=dmPool(r), pick=[];
   while(pick.length<3){const i=Math.floor(r()*pool.length);pick.push(pool.splice(i,1)[0])}
   SAVE.daily={date:d,bonus:false,list:[DM_FIXED,...pick].map(m=>({...m,p:0,got:false}))};

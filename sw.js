@@ -8,7 +8,7 @@
 //   - 取りに行くときは ?v=ハッシュ を付ける(曲を再生中の<audio>と同じURLだとブラウザが待たされて失敗した・公開先の古い物を避ける)
 //   前の版(ネット優先・一度読んだ物だけ保存)は backup/sw_before_offline.js
 // @@FILES@@
-const VER='6beff8522a', FILES=[
+const VER='5cb05b14b5', FILES=[
 ['stage.html','1ae2ae895c'],
 ['manifest.webmanifest','6f7fbecd6c'],
 ['css/style.css','199dc81e11'],
@@ -23,10 +23,10 @@ const VER='6beff8522a', FILES=[
 ['js/gacha.js','839f04b0aa'],
 ['js/home.js','277b7eaddd'],
 ['js/live.js','620cbe1564'],
-['js/missions.js','361697441b'],
+['js/missions.js','2eefd63d41'],
 ['js/save.js','733be491fb'],
 ['js/skills.js','a336d0e01b'],
-['js/songs.js','50b979b645'],
+['js/songs.js','ae06c3b308'],
 ['images/backgrounds/live-night-stage.webp','1144a7893e'],
 ['images/backgrounds/live-school-festival.webp','73b58ab268'],
 ['images/backgrounds/live-sunset-rooftop.webp','8db10c39f2'],
