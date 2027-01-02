@@ -405,7 +405,7 @@ function syncMenuBgm(){
   if(live){ mbgmLive=true; for(const a of all) if(!a.paused) a.pause(); return }
   if(prev){ for(const a of all) if(!a.paused) a.pause();
     if(document.hidden||OPT.bgm<=0){ if(pvId) pvStop(.1); return }
-    if(pvGain&&pvVol!==OPT.bgm){ pvVol=OPT.bgm; pvGain.gain.setTargetAtTime(Math.min(1,OPT.bgm),ac.currentTime,.05) } // 設定で音量を変えたとき
+    if(pvGain&&pvVol!==OPT.bgm){ pvVol=OPT.bgm; const gg=pvGain.gain, t=ac.currentTime; gg.cancelScheduledValues(t); gg.setValueAtTime(gg.value,t); gg.setTargetAtTime(Math.min(1,OPT.bgm),t,.05) } // 設定で音量を変えたとき
     pvStart(); return }
   if(mbgmLive){ mbgmLive=false; try{MBGM.currentTime=0}catch(e){} } // ライブのあとは頭から
   if(gacha&&!gbgmOn){ try{GBGM.currentTime=0}catch(e){} } // ガチャ画面に来るたびに頭から

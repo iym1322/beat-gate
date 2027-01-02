@@ -14,7 +14,7 @@ function startLive(){
   if(STAGE.audio){ // 音源の曲: LEAD秒後に再生を始める
     const b=$('bgm'); if(!b.src.endsWith(encodeURI(STAGE.audio))) b.src=STAGE.audio;
     b.pause(); if(b.currentTime>0||b.ended) b.load(); // もう一回: 読み直して頭から(再生位置を動かせないサーバーでも流れるように)
-    b.volume=.9; S.bgm=b; S.bgmOn=false; S.p0=performance.now()+LEAD*1000;
+    bgmVol(b); S.bgm=b; S.bgmOn=false; S.p0=performance.now()+LEAD*1000; // 曲の音量は設定の「BGM」に合わせる
   }
   $('secBox').classList.remove('on'); $('pause').classList.remove('on'); $('ready').style.opacity=0;
   ENG.fill(S,-LEAD);

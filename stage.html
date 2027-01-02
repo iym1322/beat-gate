@@ -202,6 +202,7 @@ document.addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLI
       <label class="row">ノーツの速さ <select id="optSpeed"><option value="2">ゆっくり</option><option value="1.5">ふつう</option><option value="1.15">はやい</option><option value="0.9">とてもはやい</option></select></label>
       <label class="row">タイミング調整 <input type="range" id="optOffset" min="-150" max="150" step="5"><span class="v" id="optOffsetV"></span></label>
       <p class="small" style="margin:0">判定に「LATE」が多いときは＋へ、「FAST」が多いときは−へ動かします。</p>
+      <label class="row">BGM <input type="range" id="optBgm" min="0" max="1" step="0.1"><span class="v" id="optBgmV"></span></label>
       <label class="row">効果音 <input type="range" id="optSe" min="0" max="1" step="0.1"><span class="v" id="optSeV"></span></label>
       <label class="auto"><input type="checkbox" id="optVib"> タップで振動（対応している端末のみ）</label>
       <p class="small" style="margin:0 0 6px">PC: D・F / J・K（または ← →）でタップ、1〜6でカードを置く、Enterでスペシャル、スペースで一時停止</p>

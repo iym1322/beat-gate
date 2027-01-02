@@ -9,12 +9,13 @@ const liveBgOf=()=>OPT.bg&&OPT.bg!=='auto'?OPT.bg:(STAGE.bg||'night-stage');
 const bgOpts=()=>LIVE_BGS.map(([v,n])=>`<option value="${v}" ${v===OPT.bg?'selected':''}>${n}</option>`).join('');
 const saveOpt = () => store.set('sl_opt', OPT);
 function renderOpt(){
-  $('optBg').value=OPT.bg||'auto'; $('optSpeed').value=String(OPT.speed); $('optOffset').value=OPT.offset; $('optSe').value=OPT.se; $('optVib').checked=OPT.vib;
-  $('optOffsetV').textContent=(OPT.offset>0?'+':'')+OPT.offset+'ms'; $('optSeV').textContent=Math.round(OPT.se*100)+'%';
+  $('optBg').value=OPT.bg||'auto'; $('optSpeed').value=String(OPT.speed); $('optOffset').value=OPT.offset; $('optSe').value=OPT.se; $('optBgm').value=OPT.bgm??.5; $('optVib').checked=OPT.vib;
+  $('optOffsetV').textContent=(OPT.offset>0?'+':'')+OPT.offset+'ms'; $('optSeV').textContent=Math.round(OPT.se*100)+'%'; $('optBgmV').textContent=Math.round((OPT.bgm??.5)*100)+'%';
 }
 $('optSpeed').onchange=e=>{OPT.speed=+e.target.value;saveOpt()};
 $('optOffset').oninput=e=>{OPT.offset=+e.target.value;saveOpt();renderOpt()};
 $('optSe').oninput=e=>{OPT.se=+e.target.value;saveOpt();renderOpt();if(seBus)seBus.gain.value=OPT.se};
+$('optBgm').oninput=e=>{OPT.bgm=+e.target.value;saveOpt();renderOpt();syncMenuBgm()}; // 準備画面で流れているサビの音量もすぐ変わる
 $('optSe').onchange=()=>{initAudio();play({type:'hitP'},ac.currentTime)}; // 音量を変えたら試しに鳴らす
 $('optVib').onchange=e=>{OPT.vib=e.target.checked;saveOpt()};
 $('optBg').innerHTML=bgOpts();
