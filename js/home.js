@@ -39,12 +39,16 @@ document.querySelectorAll('[data-ico]').forEach(el=>el.outerHTML=icoSvg(el.datas
 $('hSet').innerHTML=icoSvg('gear'); $('hHelp').innerHTML=icoSvg('help');
 // プレイヤーLv: クリアした回数で上がる(3回ごとに+1)
 const fanLv=()=>1+Math.floor((SAVE.stats.clear||0)/3);
-// ホームの壁紙: 日替わりで3枚から選ぶ(スタート画面は扉の絵で固定)
-const WALLS=['beat-gate-title-clubroom-night','beat-gate-title-night-window','beat-gate-title-night-stairs'];
-const wallOf=()=>{const d=new Date();return `images/title/${WALLS[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%WALLS.length]}-landscape.png`}; // すべて横画面なので横長の絵(12/05)
+// スタート画面とホームの絵(1/2): 部室・階段の踊り場・ピアノの部屋・屋上のベンチの4枚から日替わり。スタート画面はホームと別の絵にする
+// wl: 左があいている絵(ホームの時計を左に出す)
+const WALLS=[['beat-gate-title-clubroom-night',0],['beat-gate-title-night-landing',1],['beat-gate-title-night-piano',1],['beat-gate-title-night-rooftop',1]];
+const wallDay=()=>{const d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate()};
+const wallAt=k=>WALLS[k%WALLS.length];
+const wallOf=()=>`images/title/${wallAt(wallDay())[0]}-landscape.png`; // すべて横画面なので横長の絵(12/05)
+{ const [n,l]=wallAt(wallDay()+1), kv=$('kvImg'), w=`images/title/${n}-landscape.png`; if(!kv.src.endsWith(w)) kv.src=w; kv.classList.toggle('flip',!l); } // 左がうまっている絵(部室)は左右反転して、ロゴの下をあける
 function renderHome(){
   const w=wallOf(); if(!$('wallImg').src.endsWith(w)) $('wallImg').src=w;
-  $('title').classList.toggle('wl',!w.includes('clubroom')); // 左があいている絵では時計を左に(キャラの顔にかからないように)
+  $('title').classList.toggle('wl',!!wallAt(wallDay())[1]); // 左があいている絵では時計を左に(キャラの顔にかからないように)
   const pc=`images/chibi/cards/${cardOfMem(center)}.webp`; if(!$('pPic').querySelector(`img[src="${pc}"]`)) $('pPic').innerHTML=memChibi(center); // アイコン: センターのキャラ(デッキのカードの衣装)
   $('pName').textContent=SAVE.name||'マネージャー'; $('pLv').textContent=fanLv();
   $('hGems').textContent=SAVE.gems.toLocaleString(); $('hTk').textContent=SAVE.tickets.toLocaleString();

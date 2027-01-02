@@ -8,10 +8,10 @@
 //   - 取りに行くときは ?v=ハッシュ を付ける(曲を再生中の<audio>と同じURLだとブラウザが待たされて失敗した・公開先の古い物を避ける)
 //   前の版(ネット優先・一度読んだ物だけ保存)は backup/sw_before_offline.js
 // @@FILES@@
-const VER='84d73fd161', FILES=[
-['stage.html','108782c25f'],
+const VER='4028a073a6', FILES=[
+['stage.html','e64611fe83'],
 ['manifest.webmanifest','6f7fbecd6c'],
-['css/style.css','199dc81e11'],
+['css/style.css','34f6f8d921'],
 ['js/audio.js','fb2e833ab3'],
 ['js/balance.js','dfc9d55190'],
 ['js/cards.js','2366b07a5b'],
@@ -21,7 +21,7 @@ const VER='84d73fd161', FILES=[
 ['js/draw.js','fc95614b10'],
 ['js/engine.js','dc08d3b34b'],
 ['js/gacha.js','839f04b0aa'],
-['js/home.js','174b35fdaf'],
+['js/home.js','1cbc0ba114'],
 ['js/live.js','fbc5b84935'],
 ['js/missions.js','2eefd63d41'],
 ['js/save.js','733be491fb'],
@@ -151,9 +151,9 @@ const VER='84d73fd161', FILES=[
 ['images/icons/icon-512.png','00093fb707'],
 ['images/logos/beat-gate-logo-harmony.png','a5b04054c7'],
 ['images/title/beat-gate-title-clubroom-night-landscape.png','f91b0dfaad'],
-['images/title/beat-gate-title-night-stairs-landscape.png','86c7402948'],
-['images/title/beat-gate-title-night-threshold-landscape.png','cadfa74a4d'],
-['images/title/beat-gate-title-night-window-landscape.png','c2bbfdfe38'],
+['images/title/beat-gate-title-night-landing-landscape.png','eaf15b22fe'],
+['images/title/beat-gate-title-night-piano-landscape.png','405b3c8533'],
+['images/title/beat-gate-title-night-rooftop-landscape.png','38d3bc8d41'],
 ['music/aoi-sora-takeoff.mp3','86455ec82d'],
 ['music/bitter-sugar.mp3','282571dce6'],
 ['music/freedom-kawaii.mp3','e4ffd2bb6d'],

@@ -844,6 +844,7 @@ html.land :is(.screen,#cSheet){left:var(--sl);right:var(--sr)}
 /* タイトル・ホームの横長の絵(images/title/*-landscape.png)。タイトルは左があいている絵なので、左にロゴとボタン */
 html.land #start .kv{left:0}
 html.land #start .kv img{object-position:50% 30%}
+#start .kv img.flip{scale:-1 1} /* 登場アニメの transform と重ならないよう scale で反転 */
 html.land #start .kv::after{background:linear-gradient(90deg,#0b0620d9 0%,#0b062080 28%,#0b062000 48%),linear-gradient(180deg,#0b062000 72%,#0b0620cc)}
 html.land .hwall img{object-position:50% 30%}
 /* 画面ごと内側に寄せたので、画面の中で切り欠きをよけていた分はいらない */
